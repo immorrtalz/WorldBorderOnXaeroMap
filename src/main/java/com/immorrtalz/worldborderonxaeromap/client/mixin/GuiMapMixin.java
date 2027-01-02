@@ -35,6 +35,20 @@ public abstract class GuiMapMixin
 		MapDimension dimension = world.getCurrentDimension();
 		if (dimension == null || !mc.level.dimension().equals(dimension.getDimId())) return;
 
-		WorldBorderRenderer.render(graphics, mc.level.getWorldBorder(), cameraX, cameraZ, scale);
+		// Use the same transform and buffers as Xaero's map elements.
+		//? if >=1.21.8 {
+		/*var matrix = xaero.map.WorldMap.worldMapClientOnly.getMapScreenPoseStack().last().pose();
+		var layer = xaero.map.graphics.CustomRenderTypes.MAP_COLOR_OVERLAY;
+		*///?} else {
+		var matrix = graphics.pose().last().pose();
+		var layer = net.minecraft.client.renderer.RenderType.gui();
+		//?}
+
+		//? if >=1.21.11 {
+		/*var buffers = mc.renderBuffers().bufferSource();
+		*///?} else {
+		var buffers = mapProcessor.getCvc().getRenderTypeBuffers();
+		//?}
+		WorldBorderRenderer.render(matrix, buffers, layer, mc.level.getWorldBorder(), cameraX, cameraZ, scale);
 	}
 }

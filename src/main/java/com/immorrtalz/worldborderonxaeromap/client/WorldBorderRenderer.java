@@ -8,8 +8,12 @@ import com.immorrtalz.worldborderonxaeromap.common.ColorTools.Color;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.MultiBufferSource;
+//? if >=1.21.11 {
+/*import net.minecraft.client.renderer.rendertype.RenderType;
+*///?} else {
 import net.minecraft.client.renderer.RenderType;
+//?}
 import net.minecraft.world.level.border.BorderStatus;
 import net.minecraft.world.level.border.WorldBorder;
 import org.joml.Matrix4f;
@@ -18,7 +22,7 @@ public final class WorldBorderRenderer
 {
 	private WorldBorderRenderer() {}
 
-	public static void render(GuiGraphics graphics, WorldBorder border, double cameraX, double cameraZ, double scale)
+	public static void render(Matrix4f matrix, MultiBufferSource.BufferSource buffers, RenderType layer, WorldBorder border, double cameraX, double cameraZ, double scale)
 	{
 		if (scale <= 0 || !Double.isFinite(scale)) return;
 
@@ -43,8 +47,7 @@ public final class WorldBorderRenderer
 		final int outsideColorOpacity = (int)Math.round(255 * ClientConfig.OUTSIDE_WORLD_BORDER_OPACITY.get());
 		final int outsideColor = ColorTools.withAlpha(0, outsideColorOpacity);
 
-		final Matrix4f matrix = graphics.pose().last().pose();
-		final VertexConsumer vertices = graphics.bufferSource().getBuffer(RenderType.gui());
+		final VertexConsumer vertices = buffers.getBuffer(layer);
 
 		if (outsideColorOpacity > 0)
 		{
@@ -59,7 +62,7 @@ public final class WorldBorderRenderer
 		rect(vertices, matrix, w, h, left - r, top + r, left + r, bottom - r, borderColor);
 		rect(vertices, matrix, w, h, right - r, top + r, right + r, bottom - r, borderColor);
 
-		graphics.flush();
+		buffers.endBatch(layer);
 	}
 
 	private static void rect(VertexConsumer vc, Matrix4f m, double w, double h, double x0, double z0, double x1, double z1, int color)
